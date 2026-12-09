@@ -1,16 +1,16 @@
 /// @type:    interface
 /// @file:    unicode.h
-/// @version: 0.0.1
+/// @version: 1.0.1
 /// @author:  Elias Abraham(eliasabrahamemail@gmail.com)
-/// @rely:    unicode.impl.h(0.0.1)
-#pragma once
+/// @rely:    unicode.impl.h(1.0.1)
+#ifndef UNICODE_H
+#define UNICODE_H "1.0.1"
 
 #include <stdint.h>
 #include <stdio.h>
 
 #define UC_EOF     ((uint32_t)-1)
-#define UC_ERR     ((uint32_t)-2)
-#define UC_EMPTY   ((uint32_t)-3)
+#define UC_EMPTY   ((uint32_t)-2)
 #define UC_AGE_MIN ((uint32_t)0xd8'00u)
 #define UC_AGE_MAX ((uint32_t)0xdf'ffu)
 #define UC_MAX     ((uint32_t)0x10'ff'ffu)
@@ -91,13 +91,15 @@ struct uc_file {
     uint32_t tmp;
 };
 
-extern int uc_look_width(byte_t b);
-extern int uc_look_len(byte_t *s);
-extern int uc_look_part(uint32_t u);
-extern bool uc_convert_utf8(uint32_t __src, utf8_t *__dst);
+extern int uc_look_width(lead_byte_t p__lead);
+extern int uc_look_len(byte_t *p__str);
+extern int uc_look_part(uint32_t p__value);
+extern bool uc_convert_utf8(uint32_t p__src, utf8_t *p__dst);
 
-extern uc_file_t *uc_fopen(const char *restrict __fp, const char *restrict __mod);
-extern void uc_fclose(uc_file_t *uf);
-extern uint32_t uc_fget(uc_file_t *uf);
-extern void uc_funget(uc_file_t *uf, uint32_t u);
-extern void uc_fput(uc_file_t *uf, uint32_t u);
+extern uc_file_t *uc_fopen(const char *restrict p__filename, const char *restrict p__modes);
+extern void uc_fclose(uc_file_t *p__file);
+extern bool uc_fget(uc_file_t *p__file, uint32_t *p__dst);
+extern void uc_funget(uc_file_t *p__file, uint32_t p__value);
+extern void uc_fput(uc_file_t *p__file, uint32_t p__value);
+
+#endif

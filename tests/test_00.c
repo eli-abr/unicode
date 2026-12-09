@@ -1,6 +1,6 @@
 /// @type:     test
 /// @author:   Elias Abraham(eliasabrahamemail@gmail.com)
-/// @target:   unicode.impl.h(0.0.1)
+/// @target:   unicode.impl.h(1.0.1)
 /// @rely:     [null]
 /// @trust:    [null]
 /// @check:    uc_look_len()
