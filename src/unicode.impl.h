@@ -94,7 +94,7 @@ void uc_fclose(uc_file_t *p__file) {
     fclose(p__file->fp);
     free(p__file);
 }
-bool uc_fget(uc_file_t *p__file, uint32_t *p__dst) {
+bool uc_fget(uc_file_t *restrict p__file, uint32_t *restrict p__dst) {
     if (p__file->tmp != UC_EMPTY) return *p__dst = p__file->tmp, p__file->tmp = UC_EMPTY, true;
     unicode_t uc = {};
     int c = fgetc(p__file->fp);

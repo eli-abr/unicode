@@ -98,7 +98,7 @@ extern bool uc_convert_utf8(uint32_t p__src, utf8_t *p__dst);
 
 extern uc_file_t *uc_fopen(const char *restrict p__filename, const char *restrict p__modes);
 extern void uc_fclose(uc_file_t *p__file);
-extern bool uc_fget(uc_file_t *p__file, uint32_t *p__dst);
+extern bool uc_fget(uc_file_t *restrict p__file, uint32_t *restrict p__dst);
 extern void uc_funget(uc_file_t *p__file, uint32_t p__value);
 extern void uc_fput(uc_file_t *p__file, uint32_t p__value);
 
