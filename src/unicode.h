@@ -1,10 +1,10 @@
 /// @type:    interface
 /// @file:    unicode.h
-/// @version: 1.0.1
+/// @version: 2.0.0
 /// @author:  Elias Abraham(eliasabrahamemail@gmail.com)
-/// @rely:    unicode.impl.h(1.0.1)
+/// @rely:    unicode.impl.h(2.0.0)
 #ifndef UNICODE_H
-#define UNICODE_H "1.0.1"
+#define UNICODE_H "2.0.0"
 
 #include <stdint.h>
 #include <stdio.h>
@@ -14,92 +14,91 @@
 #define UC_AGE_MIN ((uint32_t)0xd8'00u)
 #define UC_AGE_MAX ((uint32_t)0xdf'ffu)
 #define UC_MAX     ((uint32_t)0x10'ff'ffu)
-typedef union unicode unicode_t;
-union unicode {
-    uint32_t u32;
+
+typedef uint32_t UC_Unicode;
+typedef uint8_t UC_Utf8Byte;
+typedef uint8_t UC_Utf8Lead;
+typedef uint8_t UC_Utf8Tail;
+typedef union {
+    UC_Unicode u;
     struct {
-        uint32_t t1 : 6;
-        uint32_t t2 : 6;
-        uint32_t t3 : 6;
-        uint32_t t4 : 6;
-        uint32_t t5 : 6;
-        uint32_t _  : 2;
+        UC_Unicode t1 : 6;
+        UC_Unicode t2 : 6;
+        UC_Unicode t3 : 6;
+        UC_Unicode t4 : 6;
+        UC_Unicode t5 : 6;
+        UC_Unicode _  : 2;
     };
     struct {
-        uint32_t l : 8; // 7有效位
-        uint32_t _ : 24;
+        UC_Unicode l : 8; // 7有效位
+        UC_Unicode _ : 24;
     } b1;
     struct {
-        uint32_t t : 6;
-        uint32_t l : 6; // 5有效位
-        uint32_t _ : 20;
+        UC_Unicode t : 6;
+        UC_Unicode l : 6; // 5有效位
+        UC_Unicode _ : 20;
     } b2;
     struct {
-        uint32_t t : 12;
-        uint32_t l : 5; // 4有效位
-        uint32_t _ : 15;
+        UC_Unicode t : 12;
+        UC_Unicode l : 5; // 4有效位
+        UC_Unicode _ : 15;
     } b3;
     struct {
-        uint32_t t : 18;
-        uint32_t l : 4; // 3有效位
-        uint32_t _ : 10;
+        UC_Unicode t : 18;
+        UC_Unicode l : 4; // 3有效位
+        UC_Unicode _ : 10;
     } b4;
-};
-typedef struct utf8 utf8_t;
-
-struct utf8 {
+} UC_UnicodeUnion;
+typedef struct {
     union {
-        uint32_t u32;
-        char str[4];
+        UC_Unicode u;
+        UC_Utf8Byte bs[4];
         struct {
-            uint32_t l: 8;
-            uint32_t t1: 6;
-            uint32_t h1: 2;
-            uint32_t t2: 6;
-            uint32_t h2: 2;
-            uint32_t t3: 6;
-            uint32_t h3: 2;
+            UC_Unicode l: 8;
+            UC_Unicode t1: 6;
+            UC_Unicode h1: 2;
+            UC_Unicode t2: 6;
+            UC_Unicode h2: 2;
+            UC_Unicode t3: 6;
+            UC_Unicode h3: 2;
         };
         struct {
-            uint32_t l: 8;
-            uint32_t _: 24;
+            UC_Unicode l: 8;
+            UC_Unicode _: 24;
         } b1;
         struct {
-            uint32_t l: 6;
-            uint32_t hl: 2;
-            uint32_t _: 24;
+            UC_Unicode l: 6;
+            UC_Unicode hl: 2;
+            UC_Unicode _: 24;
         } b2;
         struct {
-            uint32_t l: 5;
-            uint32_t hl: 3;
-            uint32_t _: 24;
+            UC_Unicode l: 5;
+            UC_Unicode hl: 3;
+            UC_Unicode _: 24;
         } b3;
         struct {
-            uint32_t l: 4;
-            uint32_t hl: 4;
-            uint32_t _: 24;
+            UC_Unicode l: 4;
+            UC_Unicode hl: 4;
+            UC_Unicode _: 24;
         } b4;
     };
     int part;
-};
-typedef uint8_t byte_t;
-typedef uint8_t lead_byte_t;
-typedef uint8_t trailing_byte_t;
-typedef struct uc_file uc_file_t;
-struct uc_file {
+} UC_Utf8Union;
+typedef struct {
     FILE *fp;
-    uint32_t tmp;
-};
+    UC_Unicode save_end;
+} UC_File;
 
-extern int uc_look_width(lead_byte_t p__lead);
-extern int uc_look_len(byte_t *p__str);
-extern int uc_look_part(uint32_t p__value);
-extern bool uc_convert_utf8(uint32_t p__src, utf8_t *p__dst);
+extern int UC_look_width(UC_Utf8Lead p__lead);
+extern int UC_look_len(UC_Utf8Byte *p__str);
+extern int UC_look_part(UC_Unicode p__value);
 
-extern uc_file_t *uc_fopen(const char *restrict p__filename, const char *restrict p__modes);
-extern void uc_fclose(uc_file_t *p__file);
-extern bool uc_fget(uc_file_t *restrict p__file, uint32_t *restrict p__dst);
-extern void uc_funget(uc_file_t *p__file, uint32_t p__value);
-extern void uc_fput(uc_file_t *p__file, uint32_t p__value);
+extern bool UC_Utf8Union_extract_unicode(UC_Utf8Union *p__self, UC_Unicode p__src);
+
+extern UC_File *UC_File_new(const char *restrict p__filename, const char *restrict p__modes);
+extern void UC_File_free(UC_File *p__self);
+extern bool UC_File_get(UC_File *restrict p__self, UC_Unicode *restrict p__dst);
+extern void UC_File_unget(UC_File *p__self, UC_Unicode p__value);
+extern void UC_File_put(UC_File *p__self, UC_Unicode p__value);
 
 #endif
